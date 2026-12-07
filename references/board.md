@@ -32,7 +32,7 @@ app, Claude Code connected to claude.ai). Without them, use the fallback at the 
 | channel, channel_label | how it is sent (`email`, `linkedin`, `lever`, `ashby`, `workable`, `agency`, `ats`, …) and its display name |
 | cv, cv_label | which CV file goes out, and how to show it ("CV · site" / "CV · estimating") |
 | fit | 1–5 |
-| status | `waiting_you`, `queue`, `applied`, `in_review`, `interview`, `offer`, `rejected` |
+| status | `waiting_you`, `found`, `queue`, `applied`, `in_review`, `interview`, `offer`, `rejected` |
 | applied_at | YYYY-MM-DD |
 | deadline | YYYY-MM-DD, optional; shown red within 3 days |
 | last_event | short text in the person's language starting with the date ("14 Nov: auto-reply") |
@@ -44,7 +44,7 @@ app, Claude Code connected to claude.ai). Without them, use the fallback at the 
 | letter_slug, cv_file | which `letters.json` entry and which CV file belong to this application — the sender uses them |
 | questions | open form questions for a `waiting_you` card: `[{key, text, kind, options?, placeholder?}]` — see below |
 
-Status meanings: `waiting_you` = blocked on the person (an answer, an account, a document);
+Status meanings: `waiting_you` = blocked on the person (an answer, an account, a document); `found` = a vacancy from a search pass that is on the board but has no letter yet (the person picks which ones get one);
 `queue` = letter ready, waiting for their go; `applied` = sent, no human reply yet (automatic
 receipts stay here); `in_review` = a person replied; `interview`; `offer`; `rejected`.
 
@@ -119,7 +119,10 @@ form, and the board collects all open questions into one panel at the top, **"Qu
 - Write the question text in the person's language and say exactly what format the form needs (currency,
   monthly vs yearly, gross vs net).
 - Things the person must do themselves (a CAPTCHA, a password, clicking an email link) stay in `next_step`,
-  not in `questions`.
+  not in `questions`. Everything that is an *answer* goes into `questions` — never only into `next_step` text,
+  because the panel, the card and the assistant's "ask first" check all read `questions`.
+- Each `waiting_you` card lists its own open questions and has an **"Answer ↑"** button that jumps to the
+  first one in the panel (words `ask_card`, `ask_answer` in `meta/config`).
 
 The panel shows every open question with "needed for: <companies>". "Save and send (n)" writes the answers to
 the owner's private `data/users/<owner>/answers` = `{values: {key: value}, updated_at}` and creates a send

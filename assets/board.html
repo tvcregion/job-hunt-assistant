@@ -7,7 +7,7 @@
    Everything shown comes from the artifact's db: apps/<id>, meta/config, meta/status, meta/log. */
 :root {
   --bg: #f2f4f3; --surface: #ffffff; --surface-2: #e7ecea; --fg: #16201c; --muted: #5a6964; --line: #d3dcd8;
-  --accent: #0b6e5f; --st-wait: #b2560c; --st-queue: #66746f; --st-applied: #2c5ea8; --st-reply: #7748b3;
+  --accent: #0b6e5f; --st-wait: #b2560c; --st-found: #8a7a1c; --st-queue: #66746f; --st-applied: #2c5ea8; --st-reply: #7748b3;
   --st-interview: #0b6e5f; --st-offer: #1c8a3a; --st-reject: #a63b3b; --soon: #b2380c;
   --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -16,13 +16,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e1412; --surface: #151d1a; --surface-2: #1c2622; --fg: #e3eae7; --muted: #93a39d; --line: #29352f;
-    --accent: #3cbca3; --st-wait: #f0a050; --st-queue: #93a39d; --st-applied: #7aa6ec; --st-reply: #b593ec;
+    --accent: #3cbca3; --st-wait: #f0a050; --st-found: #d8c45a; --st-queue: #93a39d; --st-applied: #7aa6ec; --st-reply: #b593ec;
     --st-interview: #3cbca3; --st-offer: #5fcf7c; --st-reject: #ec8a8a; --soon: #f08a5d; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e1412; --surface: #151d1a; --surface-2: #1c2622; --fg: #e3eae7; --muted: #93a39d; --line: #29352f;
-  --accent: #3cbca3; --st-wait: #f0a050; --st-queue: #93a39d; --st-applied: #7aa6ec; --st-reply: #b593ec;
+  --accent: #3cbca3; --st-wait: #f0a050; --st-found: #d8c45a; --st-queue: #93a39d; --st-applied: #7aa6ec; --st-reply: #b593ec;
   --st-interview: #3cbca3; --st-offer: #5fcf7c; --st-reject: #ec8a8a; --soon: #f08a5d; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
@@ -90,7 +90,10 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
 .jb-ask .row .jb-send { margin-left: 0; }
 .jb-ask-msg { font-size: 13px; color: var(--accent); }
 .jb-ask-msg.err { color: var(--st-reject); }
-.jb-qcount { font-size: 12px; color: var(--st-wait); }
+.jb-qcount { font-size: 12px; display: grid; gap: 4px; padding: 6px 8px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--st-wait) 45%, transparent); }
+.jb-qcount .jb-qhead { color: var(--st-wait); font-weight: 600; }
+.jb-qlist { margin: 0; padding-left: 16px; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.jb-qcount .jb-send { justify-self: end; margin-left: 0; }
 .jb-log { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
 .jb-log h2 { font-family: var(--font-display); font-size: 16px; margin: 0; }
 .jb-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -144,6 +147,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
     title: "Job hunt", subtitle: "", locale: "en-GB",
     statuses: {
       waiting_you: { label: "Needs you", hint: "your answer or action is needed" },
+      found: { label: "Found", hint: "new vacancy — say which ones get a letter" },
       queue: { label: "Ready to send", hint: "letter ready, waiting for your go" },
       applied: { label: "Sent", hint: "waiting for a reply" },
       in_review: { label: "Replied", hint: "a recruiter is in touch" },
@@ -168,14 +172,14 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
       ask_for: "needed for:", ask_answered: "answered", ask_send: "Save and send ({n})", ask_send_none: "Save answers",
       ask_save: "Save only", ask_saved: "Saved. The assistant sends the completed applications on its next run, or right away if you say so in the chat.",
       ask_saved_only: "Saved.", ask_error: "The answers were not saved. Reload the page and try again.",
-      ask_card: "{n} question(s) — answer them at the top", yes: "Yes", no: "No", choose: "Choose…" },
+      ask_card: "{n} question(s) before this can be sent:", ask_answer: "Answer ↑", yes: "Yes", no: "No", choose: "Choose…" },
     channel_labels: { email: "Email", linkedin: "LinkedIn", lever: "Lever", ashby: "Ashby", greenhouse: "Greenhouse",
       workable: "Workable", teamtailor: "Teamtailor", breezy: "Breezy", smartrecruiters: "SmartRecruiters", workday: "Workday",
       yc: "YC", djinni: "Djinni", agency: "Agency", ats: "Company site" },
     cv_labels: {},
   };
-  const ORDER = ["waiting_you", "queue", "applied", "in_review", "interview", "offer", "rejected"];
-  const COLORS = { waiting_you: "var(--st-wait)", queue: "var(--st-queue)", applied: "var(--st-applied)", in_review: "var(--st-reply)", interview: "var(--st-interview)", offer: "var(--st-offer)", rejected: "var(--st-reject)" };
+  const ORDER = ["waiting_you", "found", "queue", "applied", "in_review", "interview", "offer", "rejected"];
+  const COLORS = { waiting_you: "var(--st-wait)", found: "var(--st-found)", queue: "var(--st-queue)", applied: "var(--st-applied)", in_review: "var(--st-reply)", interview: "var(--st-interview)", offer: "var(--st-offer)", rejected: "var(--st-reject)" };
 
   let cfg = JSON.parse(JSON.stringify(DEFAULTS));
   let apps = [];
@@ -259,7 +263,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
     if (a.last_event) c.append(el("div", "jb-event", a.last_event));
     if (a.next_step) { const n = el("div", "jb-next"); n.append(el("b", "", W("next"))); n.append(document.createTextNode(a.next_step)); c.append(n); }
     const open = openQuestions(a);
-    if (st.key === "waiting_you" && canSend && open.length) c.append(el("div", "jb-qcount", W("ask_card").replace("{n}", String(open.length))));
+    if (st.key === "waiting_you" && canSend && open.length) c.append(cardQuestions(open));
     const links = el("div", "jb-links");
     if (a.link && /^https:\/\//.test(a.link)) { const l = el("a", "", W("posting")); l.href = a.link; l.target = "_blank"; l.rel = "noopener"; links.append(l); }
     if (a.mail_link && /^https:\/\/mail\.google\.com\//.test(a.mail_link)) { const l = el("a", "", W("mail")); l.href = a.mail_link; l.target = "_blank"; l.rel = "noopener"; links.append(l); }
@@ -278,6 +282,26 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
     if (confirming === a._id && !req) c.append(confirmPanel(a, chan, cvl));
     if (req && req.state !== "done" && (st.key === "queue" || st.key === "waiting_you")) c.append(requestLine(a, req));
     return c;
+  }
+
+  // The card lists its own open questions, and "Answer" jumps to the first one in the panel at the top.
+  function cardQuestions(open) {
+    const box = el("div", "jb-qcount");
+    box.append(el("div", "jb-qhead", W("ask_card").replace("{n}", String(open.length))));
+    const ul = el("ul", "jb-qlist");
+    for (const q of open.slice(0, 4)) ul.append(el("li", "", q.text));
+    if (open.length > 4) ul.append(el("li", "", "…"));
+    box.append(ul);
+    const b = el("button", "jb-send", W("ask_answer")); b.type = "button";
+    b.addEventListener("click", () => {
+      const sec = $("jb-ask"); if (sec.hidden) return;
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      const f = document.getElementById("q-" + open[0].key.replace(/[^A-Za-z0-9_-]/g, "_")) ||
+        document.getElementById("q-" + open[0].key.replace(/[^A-Za-z0-9_-]/g, "_") + "-yes");
+      if (f) setTimeout(() => f.focus({ preventScroll: true }), 350);
+    });
+    box.append(b);
+    return box;
   }
 
   function confirmPanel(a, chan, cvl) {
