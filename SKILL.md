@@ -78,6 +78,10 @@ For the picks the person likes, write two-paragraph letters (references/sending.
 `letters.json` and render them with `python3 <skill>/scripts/make_letters.py --dir <folder>`. Each letter
 names the CV variant it goes with.
 
+Then pre-flight each application (references/sending.md, "Open questions"): open the form without submitting,
+list what it asks, and ask every answer you don't have **in the same message** as the letters for approval. Only
+applications with nothing left to ask become "ready to send".
+
 ## Phase 6 — The board
 
 Create the live board (references/board.md): copy `assets/board.html`, set its `<title>`, publish with the
@@ -101,7 +105,8 @@ send request; you (in the chat when they say "отправь запрошенн�
 pick it up and send it — see "Send requests from the board" in references/sending.md. Fill `send_summary`,
 `letter_slug` and `cv_file` on every `queue` row so the button and the sender know what goes out.
 
-From then on the person drives from the chat. Typical commands you should handle:
+From then on the person drives from the chat. Whatever they write first, check the board for open questions
+and ask those before anything else. Typical commands you should handle:
 - "отправь все готовые" / "send everything ready" — the `queue` column, with the batch-question rule.
 - "найди ещё вакансии" — another search pass excluding what is on the board.
 - "проверь ответы" — one reply check now (the monitoring prompt, run inline).
@@ -115,8 +120,9 @@ weekdays hourly in working hours, weekends three times), convert to the computer
 weekday and weekend tasks from the template in references/monitoring.md, and write the schedule sentence
 onto the board. Each run first picks up answers from the board's question panel and sends what the owner
 requested with the Send button, then checks replies — so requests made in the evening go out in the target
-country's next working hour. When a run meets a new question, it puts it on the board and pings the person once
-(push notification, or one email to their own address), so nothing waits unnoticed. Tell them the tasks run while the Claude app is open and when the crons need moving
+country's next working hour. When a run meets a new question, it puts it on the board and **asks it**: the questions
+themselves in the run's final message (the person can answer right in that task chat, and the run then sends) and in
+a push (or one email to their own address), with one reminder after 24 h if still unanswered. Tell them the tasks run while the Claude app is open and when the crons need moving
 (daylight-saving changes, or when their computer switches to the new country's timezone).
 
 ## Ground rules

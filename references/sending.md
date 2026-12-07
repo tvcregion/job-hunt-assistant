@@ -23,7 +23,20 @@ rules here are about consent, accuracy and leaving a clean record.
 ## Open questions: ask, don't park
 
 A form question you cannot answer from `profile.json` `form_answers` blocks only that application, and it is
-your job to get the answer — the person should never have to notice a stuck card and volunteer it.
+your job to get the answer — the person should never have to notice a stuck card and volunteer it. Four rules:
+
+- **Find questions before "Ready", not at submit time (pre-flight).** When you prepare a card (letter written,
+  phase 5–6), open its form read-only — list fields, labels, required flags, and the questions on later pages
+  where you can reach them without submitting — and compare with `form_answers`. Every unknown is asked then,
+  together with the letter for approval. A card goes to `queue` only when nothing is left to ask; otherwise it is
+  `waiting_you` with structured `questions`. "Ready to send" must mean the Send button will really finish it.
+- **A question is always a structured `questions` entry,** never only a sentence in `next_step` ("ждём твою
+  зарплату"). Only things the person must do with their own hands (CAPTCHA, password, email link) live in `next_step`.
+- **Whoever meets the question asks it** — the chat right away, a scheduled run in its final message and a
+  push (below). Waiting silently for the person to look at the board is a bug.
+- **Open questions come first.** At the start of any conversation about the job hunt (any command, "что на доске",
+  "отправь запрошенные"), read open `questions` on the board and `data/users/me/answers`; if anything is still open,
+  ask it first (AskUserQuestion), then do what they asked.
 
 **In the chat (the person is here):** finish everything else in the batch first, then ask all open questions
 in **one** message right away — AskUserQuestion with typical options where the answer is a choice (work right,
@@ -35,11 +48,18 @@ Also put the questions on the board cards (below) in case they leave before answ
 **In a scheduled run (nobody to ask):**
 1. Put the questions on the card as structured `questions` (references/board.md, "Questions for the person"),
    status `waiting_you`, `next_step` "Ответь на вопросы вверху доски" (in their language), request → `blocked`.
-2. Tell the person once, right away: a push notification (PushNotification) — "N questions about applications
-   to <companies>: answer them at the top of the board <url>". Without push, send one short email to the
-   person's own address with the same text and the board link (never to anyone else). Record the asked keys in
-   `meta/status.asked_keys` and do not notify again for keys already asked, so they get one ping per new question,
-   not one per hour.
+2. Ask the questions themselves, right away — not "go look at the board":
+   - the run's **final message** starts with "❓" and lists the questions numbered, each with the companies that
+     need it and the format/options ("1. Текущая годовая зарплата (сумма, валюта, брутто) — Michael Page ×2"), and
+     ends with "Ответь прямо здесь или вверху доски <url>". The task's chat is a real chat: if the person answers
+     there, save the answers (`data/users/me/answers` and `profile.json`) and send the unblocked applications in that
+     same conversation — their reply is the go for those cards, which they had already asked to send;
+   - a push notification (PushNotification) with the questions themselves, shortened ("Нужны ответы для Michael
+     Page, Deel: зарплата, право работы на Кипре, срок уведомления"). Without push, one short email to the person's
+     own address with the same questions and the board link (never to anyone else).
+   Record each asked key with its time in `meta/status.asked_keys` (`{key: iso}`; an old list of keys counts as
+   asked "now"). Ping once per new key, not once per hour — plus **one reminder** if a key is still unanswered
+   24 h later (mark it `{key: iso, reminded: true}`), so a missed push does not leave a card stuck for a week.
 3. On every later run, read `data/users/me/answers` first: copy new values into `profile.json` `form_answers`,
    then send every card whose questions are now answered (the panel's "Save and send" also creates send requests
    for them, replacing a `blocked` request with a new `requested` one). Remove the card's `questions` field once it
@@ -118,7 +138,9 @@ so in the chat ("отправь запрошенные", "send what I clicked") 
    whichever is available. Gmail for email applications.
 4. Anything that needs the person stops that application, request → `blocked`, card → `waiting_you`. A question
    not covered by `form_answers` (or a consent such as a site creating an account) goes into the card's structured
-   `questions` and is asked as in "Open questions" above; a CAPTCHA, password, email-confirmation link or
+   `questions` and is **asked at once** as in "Open questions" above — in the chat with AskUserQuestion before you
+   finish the turn, in a scheduled run in its final message and a push. Fill everything else on the form first and
+   leave it unsubmitted (LinkedIn: "Save"), so the answer finishes it in one step; a CAPTCHA, password, email-confirmation link or
    unexpected payment/test link goes into `next_step` with exactly what to do. Never guess.
 5. On success: card → `applied` (as in "After each submission"), request → `state: "done"`, `done_at`.
    Delete done requests older than 7 days to keep the subtree small.

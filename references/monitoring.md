@@ -57,9 +57,12 @@ STEPS
    "Send requests from the board" in <SKILL PATH>/references/sending.md (checks against
    <WORKING FOLDER>/letters.json and tracker.md, CV and letter from that folder, answers from profile.json,
    Claude in Chrome for logged-in sites, otherwise Chrome or the built-in browser). A new unknown question → put
-   it in the card's structured `questions`, request blocked, and notify the person ONCE per new question key
-   (PushNotification, else one email to their own address <PERSON EMAIL> with the board link), tracking keys in
-   meta/status.asked_keys — as in "Open questions" in sending.md. Do this before the reply check.
+   it in the card's structured `questions`, request blocked, and ASK it — as in "Open questions" in sending.md: the
+   questions themselves (numbered, with companies and format) at the top of the final message, and a push with them
+   (else one email to their own address <PERSON EMAIL> with the questions and the board link). Ping once per new key
+   plus one reminder after 24 h, tracked in meta/status.asked_keys {key: iso, reminded?}. Also list every question
+   that is still open (asked earlier, unanswered) in the final message. If the person answers in this chat, save the
+   answers and send the cards they unblock right here. Do this before the reply check.
 1. Get meta/status (last_check, version), list apps (limit 200, with versions), get meta/log.
 2. Gmail search after:<epoch of last_check minus 10 min> (last 3 days if missing) -in:sent -in:drafts
    -category:promotions -category:social AND (every company on the board in any status, quoted; lever.co
@@ -76,7 +79,7 @@ STEPS
    application the person sent themselves → new row (kebab-case company-role id).
 5. One meta/log event per change (keep newest 100), written with "set" + if_version. Nothing if nothing changed.
 6. meta/status: last_check = now ISO UTC, summary = one sentence, keep schedule.
-7. Final message in <LANGUAGE>: if something needs the person (interview, recruiter question, offer, a
+7. Final message in <LANGUAGE>: open questions first ("❓ …", step 0); then, if something needs the person (interview, recruiter question, offer, a
    waiting_you/queue deadline within 48h) start with "⚠️ <needs-you phrase>:" and list them, and send one
    push if PushNotification exists; otherwise one line "no changes" + check time in <TARGET TZ>.
 ```

@@ -119,7 +119,10 @@ form, and the board collects all open questions into one panel at the top, **"Qu
 - Write the question text in the person's language and say exactly what format the form needs (currency,
   monthly vs yearly, gross vs net).
 - Things the person must do themselves (a CAPTCHA, a password, clicking an email link) stay in `next_step`,
-  not in `questions`.
+  not in `questions`. Everything that is an *answer* goes into `questions` — never only into `next_step` text,
+  because the panel, the card and the assistant's "ask first" check all read `questions`.
+- Each `waiting_you` card lists its own open questions and has an **"Answer ↑"** button that jumps to the
+  first one in the panel (words `ask_card`, `ask_answer` in `meta/config`).
 
 The panel shows every open question with "needed for: <companies>". "Save and send (n)" writes the answers to
 the owner's private `data/users/<owner>/answers` = `{values: {key: value}, updated_at}` and creates a send
