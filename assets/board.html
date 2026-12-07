@@ -7,7 +7,7 @@
    Everything shown comes from the artifact's db: apps/<id>, meta/config, meta/status, meta/log. */
 :root {
   --bg: #f2f4f3; --surface: #ffffff; --surface-2: #e7ecea; --fg: #16201c; --muted: #5a6964; --line: #d3dcd8;
-  --accent: #0b6e5f; --st-wait: #b2560c; --st-queue: #66746f; --st-applied: #2c5ea8; --st-reply: #7748b3;
+  --accent: #0b6e5f; --st-wait: #b2560c; --st-found: #8a7a1c; --st-queue: #66746f; --st-applied: #2c5ea8; --st-reply: #7748b3;
   --st-interview: #0b6e5f; --st-offer: #1c8a3a; --st-reject: #a63b3b; --soon: #b2380c;
   --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -16,13 +16,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e1412; --surface: #151d1a; --surface-2: #1c2622; --fg: #e3eae7; --muted: #93a39d; --line: #29352f;
-    --accent: #3cbca3; --st-wait: #f0a050; --st-queue: #93a39d; --st-applied: #7aa6ec; --st-reply: #b593ec;
+    --accent: #3cbca3; --st-wait: #f0a050; --st-found: #d8c45a; --st-queue: #93a39d; --st-applied: #7aa6ec; --st-reply: #b593ec;
     --st-interview: #3cbca3; --st-offer: #5fcf7c; --st-reject: #ec8a8a; --soon: #f08a5d; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e1412; --surface: #151d1a; --surface-2: #1c2622; --fg: #e3eae7; --muted: #93a39d; --line: #29352f;
-  --accent: #3cbca3; --st-wait: #f0a050; --st-queue: #93a39d; --st-applied: #7aa6ec; --st-reply: #b593ec;
+  --accent: #3cbca3; --st-wait: #f0a050; --st-found: #d8c45a; --st-queue: #93a39d; --st-applied: #7aa6ec; --st-reply: #b593ec;
   --st-interview: #3cbca3; --st-offer: #5fcf7c; --st-reject: #ec8a8a; --soon: #f08a5d; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
@@ -147,6 +147,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
     title: "Job hunt", subtitle: "", locale: "en-GB",
     statuses: {
       waiting_you: { label: "Needs you", hint: "your answer or action is needed" },
+      found: { label: "Found", hint: "new vacancy — say which ones get a letter" },
       queue: { label: "Ready to send", hint: "letter ready, waiting for your go" },
       applied: { label: "Sent", hint: "waiting for a reply" },
       in_review: { label: "Replied", hint: "a recruiter is in touch" },
@@ -177,8 +178,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
       yc: "YC", djinni: "Djinni", agency: "Agency", ats: "Company site" },
     cv_labels: {},
   };
-  const ORDER = ["waiting_you", "queue", "applied", "in_review", "interview", "offer", "rejected"];
-  const COLORS = { waiting_you: "var(--st-wait)", queue: "var(--st-queue)", applied: "var(--st-applied)", in_review: "var(--st-reply)", interview: "var(--st-interview)", offer: "var(--st-offer)", rejected: "var(--st-reject)" };
+  const ORDER = ["waiting_you", "found", "queue", "applied", "in_review", "interview", "offer", "rejected"];
+  const COLORS = { waiting_you: "var(--st-wait)", found: "var(--st-found)", queue: "var(--st-queue)", applied: "var(--st-applied)", in_review: "var(--st-reply)", interview: "var(--st-interview)", offer: "var(--st-offer)", rejected: "var(--st-reject)" };
 
   let cfg = JSON.parse(JSON.stringify(DEFAULTS));
   let apps = [];

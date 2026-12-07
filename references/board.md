@@ -32,7 +32,7 @@ app, Claude Code connected to claude.ai). Without them, use the fallback at the 
 | channel, channel_label | how it is sent (`email`, `linkedin`, `lever`, `ashby`, `workable`, `agency`, `ats`, …) and its display name |
 | cv, cv_label | which CV file goes out, and how to show it ("CV · site" / "CV · estimating") |
 | fit | 1–5 |
-| status | `waiting_you`, `queue`, `applied`, `in_review`, `interview`, `offer`, `rejected` |
+| status | `waiting_you`, `found`, `queue`, `applied`, `in_review`, `interview`, `offer`, `rejected` |
 | applied_at | YYYY-MM-DD |
 | deadline | YYYY-MM-DD, optional; shown red within 3 days |
 | last_event | short text in the person's language starting with the date ("14 Nov: auto-reply") |
@@ -44,7 +44,7 @@ app, Claude Code connected to claude.ai). Without them, use the fallback at the 
 | letter_slug, cv_file | which `letters.json` entry and which CV file belong to this application — the sender uses them |
 | questions | open form questions for a `waiting_you` card: `[{key, text, kind, options?, placeholder?}]` — see below |
 
-Status meanings: `waiting_you` = blocked on the person (an answer, an account, a document);
+Status meanings: `waiting_you` = blocked on the person (an answer, an account, a document); `found` = a vacancy from a search pass that is on the board but has no letter yet (the person picks which ones get one);
 `queue` = letter ready, waiting for their go; `applied` = sent, no human reply yet (automatic
 receipts stay here); `in_review` = a person replied; `interview`; `offer`; `rejected`.
 
